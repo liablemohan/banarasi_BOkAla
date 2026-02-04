@@ -729,11 +729,57 @@ function initCustomCursor() {
     });
 }
 
+function initShlokaTypewriter() {
+    const shlokaContainer = document.getElementById('hero-shloka');
+    if (!shlokaContainer) return;
+
+    const line1 = "काश्यां हि काशते काशी सर्वप्रकाशिका।";
+    const line2 = "सा काशी विदिता येन तेन प्राप्ता ही काशिका॥";
+
+    let currentText = '';
+    const speed = 100; // Typing speed in ms
+    const delayBetweenLines = 500;
+    const readingDelay = 3000; // Time to read before restarting
+    const initialDelay = 1000; // Initial delay before starting
+
+    const startTypingCycle = () => {
+        currentText = '';
+        shlokaContainer.innerHTML = '';
+
+        const typeLine = (text, callback) => {
+            let i = 0;
+            function typeChar() {
+                if (i < text.length) {
+                    currentText += text.charAt(i);
+                    shlokaContainer.innerHTML = currentText.replace(/\n/g, '<br>');
+                    i++;
+                    setTimeout(typeChar, speed + (Math.random() * 50));
+                } else if (callback) {
+                    setTimeout(callback, delayBetweenLines);
+                }
+            }
+            typeChar();
+        };
+
+        typeLine(line1, () => {
+            currentText += '\n';
+            typeLine(line2, () => {
+                // Wait for reading delay then restart
+                setTimeout(startTypingCycle, readingDelay);
+            });
+        });
+    };
+
+    setTimeout(startTypingCycle, initialDelay);
+}
+
+
 // --- Initialize Everything ---
 window.addEventListener('load', () => {
     initThreeJS();
     initGSAPAnimations();
     initAnimeEffects();
     initSmoothScroll();
+    initShlokaTypewriter();
     // initCustomCursor(); // Uncomment for custom cursor
 });
